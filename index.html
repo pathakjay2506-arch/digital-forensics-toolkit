@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Digital Forensics Toolkit | Jay Pathak</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#050A14;color:#C8D6E5;font-family:'Inter',sans-serif;min-height:100vh;padding:24px;}
+.header{text-align:center;padding:24px 0 20px;}
+.header h1{font-size:28px;font-weight:700;color:#fff;}
+.header h1 span{color:#00D4FF;}
+.header p{color:#4A7FA5;font-size:13px;margin-top:6px;}
+.tabs{display:flex;gap:8px;max-width:1000px;margin:0 auto 20px;flex-wrap:wrap;}
+.tab{flex:1;padding:12px;border:1px solid #0D2137;border-radius:10px;background:#0A1628;cursor:pointer;text-align:center;font-size:13px;font-weight:500;transition:all 0.2s;min-width:200px;}
+.tab:hover{border-color:#00D4FF;}
+.tab.active{border-color:#00D4FF;background:#001F33;color:#00D4FF;}
+.tab-icon{font-size:20px;display:block;margin-bottom:4px;}
+.panel{display:none;max-width:1000px;margin:0 auto;}
+.panel.active{display:block;}
+.card{background:#0A1628;border:1px solid #0D2137;border-radius:14px;padding:24px;margin-bottom:16px;}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#4A7FA5;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #0D2137;}
+.upload-area{border:2px dashed #0D2137;border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:border-color 0.2s;position:relative;}
+.upload-area:hover{border-color:#00D4FF;}
+.upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
+.upload-icon{font-size:36px;margin-bottom:10px;}
+.upload-text{color:#4A7FA5;font-size:14px;}
+.btn{padding:12px 28px;background:linear-gradient(135deg,#0066CC,#00D4FF);border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px;transition:opacity 0.2s;}
+.btn:hover{opacity:0.9;}
+.result{margin-top:20px;display:none;}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.result-item{background:#050A14;border:1px solid #0D2137;border-radius:8px;padding:12px;}
+.result-label{font-size:11px;color:#4A7FA5;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.result-value{font-family:'Share Tech Mono',monospace;font-size:13px;color:#C8D6E5;word-break:break-all;}
+.hash-value{font-family:'Share Tech Mono',monospace;font-size:11px;color:#00D4FF;word-break:break-all;padding:8px;background:#050A14;border-radius:6px;border:1px solid #0D2137;margin-top:4px;}
+.alert-item{padding:10px;border-radius:8px;margin-bottom:8px;border-left:3px solid;}
+.alert-HIGH{background:#1A0505;border-color:#FF3B3B;}
+.alert-MEDIUM{background:#1A0D00;border-color:#FFB800;}
+.alert-LOW{background:#0A1A2A;border-color:#00D4FF;}
+.alert-type{font-size:11px;font-weight:600;margin-bottom:4px;}
+.alert-HIGH .alert-type{color:#FF3B3B;}
+.alert-MEDIUM .alert-type{color:#FFB800;}
+.alert-LOW .alert-type{color:#00D4FF;}
+.alert-content{font-family:'Share Tech Mono',monospace;font-size:11px;color:#4A7FA5;}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #0D2137;font-size:13px;}
+.stat-row:last-child{border:none;}
+.badge{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;}
+.badge-high{background:#1A0505;color:#FF3B3B;}
+.badge-medium{background:#1A0D00;color:#FFB800;}
+.badge-low{background:#0A1A2A;color:#00D4FF;}
+.string-item{font-family:'Share Tech Mono',monospace;font-size:11px;padding:5px 8px;border-bottom:1px solid #071828;color:#4A7FA5;}
+.string-item:hover{color:#C8D6E5;background:#071828;}
+footer{text-align:center;margin-top:24px;font-size:11px;color:#1A3A52;font-family:'Share Tech Mono',monospace;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔍 Digital Forensics <span>Toolkit</span></h1>
+  <p>File Hash Analyzer | Log Analyzer | Metadata Extractor | String Extractor | Jay Pathak</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('hash')">
+    <span class="tab-icon">#️⃣</span>Hash Analyzer
+  </div>
+  <div class="tab" onclick="switchTab('log')">
+    <span class="tab-icon">📋</span>Log Analyzer
+  </div>
+  <div class="tab" onclick="switchTab('meta')">
+    <span class="tab-icon">🗂️</span>Metadata Extractor
+  </div>
+  <div class="tab" onclick="switchTab('strings')">
+    <span class="tab-icon">🔤</span>String Extractor
+  </div>
+</div>
+
+<!-- HASH ANALYZER -->
+<div class="panel active" id="panel-hash">
+  <div class="card">
+    <h2>#️⃣ File Hash Analyzer — Verify File Integrity</h2>
+    <div class="upload-area" id="hash-drop">
+      <input type="file" id="hash-file" onchange="updateLabel('hash-file','hash-label')"/>
+      <div class="upload-icon">📁</div>
+      <div class="upload-text" id="hash-label">Drop any file here or click to upload</div>
+    </div>
+    <button class="btn" onclick="analyzeHash()">🔍 Generate Hashes</button>
+    <div class="result" id="hash-result">
+      <div class="result-grid">
+        <div class="result-item"><div class="result-label">File Name</div><div class="result-value" id="h-name">--</div></div>
+        <div class="result-item"><div class="result-label">File Size</div><div class="result-value" id="h-size">--</div></div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="result-item" style="margin-bottom:8px;"><div class="result-label">MD5</div><div class="hash-value" id="h-md5">--</div></div>
+        <div class="result-item" style="margin-bottom:8px;"><div class="result-label">SHA1</div><div class="hash-value" id="h-sha1">--</div></div>
+        <div class="result-item" style="margin-bottom:8px;"><div class="result-label">SHA256</div><div class="hash-value" id="h-sha256">--</div></div>
+        <div class="result-item"><div class="result-label">SHA512</div><div class="hash-value" id="h-sha512">--</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG ANALYZER -->
+<div class="panel" id="panel-log">
+  <div class="card">
+    <h2>📋 Log Analyzer — Detect Suspicious Activity</h2>
+    <div class="upload-area">
+      <input type="file" id="log-file" accept=".log,.txt" onchange="updateLabel('log-file','log-label')"/>
+      <div class="upload-icon">📄</div>
+      <div class="upload-text" id="log-label">Upload .log or .txt file</div>
+    </div>
+    <button class="btn" onclick="analyzeLog()">🔍 Analyze Log</button>
+    <div class="result" id="log-result">
+      <div class="result-grid" style="margin-bottom:16px;">
+        <div class="result-item"><div class="result-label">Total Lines</div><div class="result-value" id="l-lines">--</div></div>
+        <div class="result-item"><div class="result-label">Total Alerts</div><div class="result-value" style="color:#FF3B3B;" id="l-alerts">--</div></div>
+        <div class="result-item"><div class="result-label">🔴 High Severity</div><div class="result-value" style="color:#FF3B3B;" id="l-high">--</div></div>
+        <div class="result-item"><div class="result-label">🟡 Medium Severity</div><div class="result-value" style="color:#FFB800;" id="l-medium">--</div></div>
+      </div>
+      <h2 style="margin-bottom:12px;">Findings</h2>
+      <div id="l-findings"></div>
+    </div>
+  </div>
+</div>
+
+<!-- METADATA -->
+<div class="panel" id="panel-meta">
+  <div class="card">
+    <h2>🗂️ Metadata Extractor — Uncover Hidden File Info</h2>
+    <div class="upload-area">
+      <input type="file" id="meta-file" onchange="updateLabel('meta-file','meta-label')"/>
+      <div class="upload-icon">🔎</div>
+      <div class="upload-text" id="meta-label">Upload any file to extract metadata</div>
+    </div>
+    <button class="btn" onclick="analyzeMeta()">🔍 Extract Metadata</button>
+    <div class="result" id="meta-result">
+      <div class="result-grid" id="meta-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- STRINGS -->
+<div class="panel" id="panel-strings">
+  <div class="card">
+    <h2>🔤 String Extractor — Extract Readable Data</h2>
+    <div class="upload-area">
+      <input type="file" id="str-file" onchange="updateLabel('str-file','str-label')"/>
+      <div class="upload-icon">📝</div>
+      <div class="upload-text" id="str-label">Upload any file to extract strings</div>
+    </div>
+    <button class="btn" onclick="analyzeStrings()">🔍 Extract Strings</button>
+    <div class="result" id="str-result">
+      <div class="result-grid" style="margin-bottom:16px;">
+        <div class="result-item"><div class="result-label">Total Strings</div><div class="result-value" id="s-total">--</div></div>
+        <div class="result-item"><div class="result-label">File Size</div><div class="result-value" id="s-size">--</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div class="result-item"><div class="result-label">🌐 URLs Found</div><div id="s-urls"></div></div>
+        <div class="result-item"><div class="result-label">📧 Emails Found</div><div id="s-emails"></div></div>
+        <div class="result-item"><div class="result-label">🖥️ IPs Found</div><div id="s-ips"></div></div>
+      </div>
+      <div class="result-item" style="margin-top:12px;">
+        <div class="result-label">Extracted Strings</div>
+        <div id="s-strings" style="max-height:200px;overflow-y:auto;margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><br>Digital Forensics Toolkit | Jay Pathak | MTech IT | github.com/pathakjay2506-arch</footer>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active', ['hash','log','meta','strings'][i]===tab);
+  });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+function updateLabel(inputId, labelId) {
+  const file = document.getElementById(inputId).files[0];
+  if (file) document.getElementById(labelId).textContent = '✅ ' + file.name;
+}
+
+async function upload(endpoint, inputId) {
+  const file = document.getElementById(inputId).files[0];
+  if (!file) { alert('Please select a file first!'); return null; }
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(endpoint, { method: 'POST', body: form });
+  return await res.json();
+}
+
+async function analyzeHash() {
+  const data = await upload('/analyze/hash', 'hash-file');
+  if (!data || data.status === 'error') { alert(data?.error || 'Error'); return; }
+  document.getElementById('h-name').textContent = data.file_name;
+  document.getElementById('h-size').textContent = data.file_size;
+  document.getElementById('h-md5').textContent = data.hashes.MD5;
+  document.getElementById('h-sha1').textContent = data.hashes.SHA1;
+  document.getElementById('h-sha256').textContent = data.hashes.SHA256;
+  document.getElementById('h-sha512').textContent = data.hashes.SHA512;
+  document.getElementById('hash-result').style.display = 'block';
+}
+
+async function analyzeLog() {
+  const data = await upload('/analyze/log', 'log-file');
+  if (!data || data.status === 'error') { alert(data?.error || 'Error'); return; }
+  document.getElementById('l-lines').textContent = data.total_lines.toLocaleString();
+  document.getElementById('l-alerts').textContent = data.total_alerts;
+  document.getElementById('l-high').textContent = data.severity_counts.HIGH;
+  document.getElementById('l-medium').textContent = data.severity_counts.MEDIUM;
+  const findings = document.getElementById('l-findings');
+  findings.innerHTML = data.findings.map(f => `
+    <div class="alert-item alert-${f.severity}">
+      <div class="alert-type">[Line ${f.line}] ${f.type} — ${f.severity}</div>
+      <div class="alert-content">${f.content}</div>
+    </div>`).join('') || '<div style="color:#4A7FA5;padding:10px;">✅ No suspicious patterns found</div>';
+  document.getElementById('log-result').style.display = 'block';
+}
+
+async function analyzeMeta() {
+  const data = await upload('/analyze/metadata', 'meta-file');
+  if (!data || data.status === 'error') { alert(data?.error || 'Error'); return; }
+  const keys = ['filename','extension','detected_type','mime_type','file_size','created','modified','accessed','magic_bytes','permissions'];
+  const labels = ['File Name','Extension','Detected Type','MIME Type','File Size','Created','Modified','Accessed','Magic Bytes','Permissions'];
+  document.getElementById('meta-grid').innerHTML = keys.map((k,i)=>`
+    <div class="result-item">
+      <div class="result-label">${labels[i]}</div>
+      <div class="result-value">${data[k]||'--'}</div>
+    </div>`).join('');
+  document.getElementById('meta-result').style.display = 'block';
+}
+
+async function analyzeStrings() {
+  const data = await upload('/analyze/strings', 'str-file');
+  if (!data || data.status === 'error') { alert(data?.error || 'Error'); return; }
+  document.getElementById('s-total').textContent = data.total_strings.toLocaleString();
+  document.getElementById('s-size').textContent = data.file_size;
+  document.getElementById('s-urls').innerHTML = data.urls.map(u=>`<div class="string-item">${u}</div>`).join('') || '<div class="string-item">None found</div>';
+  document.getElementById('s-emails').innerHTML = data.emails.map(e=>`<div class="string-item">${e}</div>`).join('') || '<div class="string-item">None found</div>';
+  document.getElementById('s-ips').innerHTML = data.ips.map(i=>`<div class="string-item">${i}</div>`).join('') || '<div class="string-item">None found</div>';
+  document.getElementById('s-strings').innerHTML = data.strings.map(s=>`<div class="string-item">${s.replace(/</g,'&lt;')}</div>`).join('');
+  document.getElementById('str-result').style.display = 'block';
+}
+</script>
+</body>
+</html>
